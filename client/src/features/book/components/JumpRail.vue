@@ -185,7 +185,7 @@ function handleAfterLeave() {
     <nav
       v-if="visible"
       ref="railEl"
-      class="jump-rail fixed right-1.5 top-1/2 z-30 flex max-h-[85vh] -translate-y-1/2 select-none flex-col items-stretch overflow-visible rounded-2xl border border-primary/20 bg-background/80 py-2 shadow-sm backdrop-blur"
+      class="jump-rail fixed end-1.5 top-1/2 z-30 flex max-h-[85vh] -translate-y-1/2 select-none flex-col items-stretch overflow-visible rounded-2xl border border-primary/20 bg-background/80 py-2 shadow-sm backdrop-blur"
       :class="[
         kind === 'category' ? 'w-20 px-1' : kind === 'temporal' ? 'w-12 px-0.5' : engaged ? 'w-8 px-1' : 'w-7 px-0.5',
         reducedMotion ? '' : 'transition-[width,padding] duration-300 ease-out',
@@ -209,7 +209,7 @@ function handleAfterLeave() {
 
       <div
         v-if="kind !== 'letter' && previewSlot"
-        class="pointer-events-none absolute right-full top-0 z-20 mr-2 flex h-7 -translate-y-1 items-center whitespace-nowrap rounded-md border border-border bg-popover px-2.5 text-xs font-medium tabular-nums text-popover-foreground shadow-md"
+        class="pointer-events-none absolute end-full top-0 z-20 me-2 flex h-7 -translate-y-1 items-center whitespace-nowrap rounded-md border border-border bg-popover px-2.5 text-xs font-medium tabular-nums text-popover-foreground shadow-md"
         :style="{ transform: `translateY(${hoverThumbY - 4}px)` }"
         aria-hidden="true"
         data-testid="jump-rail-preview"

@@ -35,13 +35,14 @@ describe('useTableKeyboard', () => {
   let onSelect: (book: BookCard, event: MouseEvent) => void
   let scrollToIndexSpy: ReturnType<typeof vi.fn>
 
-  function createKeyboard() {
+  function createKeyboard(isRtl = false) {
     return useTableKeyboard({
       books: () => books,
       displayColumns,
       activeCellKey,
       selectionMode: () => false,
       isReadOnly: () => false,
+      isRtl: () => isRtl,
       virtualizer: { value: { scrollToIndex: scrollToIndexSpy } } as unknown as ReturnType<typeof import('@tanstack/vue-virtual').useVirtualizer>,
       isCellReadOnly: () => false,
       onActivate,
@@ -115,6 +116,15 @@ describe('useTableKeyboard', () => {
     handleTableKeydown(keyEvent('ArrowRight'))
     handleTableKeydown(keyEvent('ArrowRight'))
     expect(focusedColIndex.value).toBe(2)
+  })
+
+  it('moves toward the next column with ArrowLeft in RTL', () => {
+    const { handleTableKeydown, focusedColIndex } = createKeyboard(true)
+    handleTableKeydown(keyEvent('ArrowDown'))
+    handleTableKeydown(keyEvent('ArrowLeft'))
+    expect(focusedColIndex.value).toBe(1)
+    handleTableKeydown(keyEvent('ArrowRight'))
+    expect(focusedColIndex.value).toBe(0)
   })
 
   it('ArrowLeft moves col focus back', () => {

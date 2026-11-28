@@ -266,7 +266,7 @@ defineExpose({ scrollToIndex })
   <div
     ref="containerRef"
     class="w-full"
-    :class="railGutter ? (railGutterKind === 'category' ? 'pr-22' : railGutterKind === 'temporal' ? 'pr-14' : 'pr-10') : ''"
+    :class="railGutter ? (railGutterKind === 'category' ? 'pe-22' : railGutterKind === 'temporal' ? 'pe-14' : 'pe-10') : ''"
   >
     <div
       v-if="!virtualized && useVariableStaticWidths"
@@ -379,6 +379,13 @@ defineExpose({ scrollToIndex })
   .book-grid-scroller {
     touch-action: pan-y pinch-zoom;
   }
+}
+
+/* The virtual scroller measures columns from the physical left. Mirror their
+   positions while keeping each card's content in its original orientation. */
+.book-grid-scroller:dir(rtl) :deep(.vue-recycle-scroller__item-wrapper),
+.book-grid-scroller:dir(rtl) .book-grid-cell > * {
+  scale: -1 1;
 }
 
 .book-grid-cell {

@@ -29,6 +29,7 @@ export function useTableKeyboard(opts: {
   activeCellKey: Ref<string | null>
   selectionMode: () => boolean
   isReadOnly: () => boolean
+  isRtl?: () => boolean
   virtualizer: Ref<{ scrollToIndex: (index: number, opts?: Record<string, unknown>) => void }>
   isCellReadOnly: (book: BookCard, col: { id: string; isEditable: boolean }) => boolean
   onActivate: (book: BookCard, colId: string) => void
@@ -126,19 +127,13 @@ export function useTableKeyboard(opts: {
         focusedRowIndex.value = Math.max(focusedRowIndex.value - 1, 0)
       }
       scrollToFocusedRow()
-    } else if (event.key === 'ArrowRight') {
+    } else if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
       event.preventDefault()
       if (focusedColIndex.value === null) {
         focusedColIndex.value = 0
       } else {
-        focusedColIndex.value = Math.min(focusedColIndex.value + 1, colCount - 1)
-      }
-    } else if (event.key === 'ArrowLeft') {
-      event.preventDefault()
-      if (focusedColIndex.value === null) {
-        focusedColIndex.value = 0
-      } else {
-        focusedColIndex.value = Math.max(focusedColIndex.value - 1, 0)
+        const movesForward = event.key === (opts.isRtl?.() ? 'ArrowLeft' : 'ArrowRight')
+        focusedColIndex.value = movesForward ? Math.min(focusedColIndex.value + 1, colCount - 1) : Math.max(focusedColIndex.value - 1, 0)
       }
     } else if (event.key === 'Home') {
       event.preventDefault()

@@ -133,17 +133,17 @@ defineExpose({ focusSearch })
         :aria-label="t('settings.nav.backToApp')"
         data-testid="settings-nav-back"
       >
-        <ArrowLeft :size="16" aria-hidden="true" />
+        <ArrowLeft class="rtl:rotate-180" :size="16" aria-hidden="true" />
       </RouterLink>
 
       <div class="relative min-w-0 flex-1">
-        <Search :size="15" class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+        <Search :size="15" class="pointer-events-none absolute start-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
         <input
           ref="searchInput"
           v-model="query"
           type="search"
-          class="h-9 w-full min-w-0 overflow-hidden text-ellipsis rounded-md border border-input bg-background pl-8 text-sm shadow-xs outline-none transition-[color,box-shadow] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 [&::-webkit-search-cancel-button]:hidden"
-          :class="isSearching ? 'pr-8' : 'pr-2.5'"
+          class="h-9 w-full min-w-0 overflow-hidden text-ellipsis rounded-md border border-input bg-background ps-8 text-sm shadow-xs outline-none transition-[color,box-shadow] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 [&::-webkit-search-cancel-button]:hidden"
+          :class="isSearching ? 'pe-8' : 'pe-2.5'"
           :placeholder="t('settings.nav.searchPlaceholder')"
           :aria-label="t('settings.nav.searchPlaceholder')"
           data-testid="settings-nav-search"
@@ -154,7 +154,7 @@ defineExpose({ focusSearch })
           size="icon-sm"
           v-if="isSearching"
           type="button"
-          class="absolute right-2 top-1/2 -translate-y-1/2"
+          class="absolute end-2 top-1/2 -translate-y-1/2"
           :aria-label="t('settings.nav.clearSearch')"
           @click="clearSearch"
         >
@@ -172,7 +172,7 @@ defineExpose({ focusSearch })
           v-for="hit in results"
           :key="`${hit.group.id}-${hit.item.id}`"
           :to="{ name: hit.item.routeName }"
-          class="group flex items-start gap-2.5 rounded-md px-2.5 py-2 text-left outline-hidden transition-colors hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+          class="group flex items-start gap-2.5 rounded-md px-2.5 py-2 text-start outline-hidden transition-colors hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring"
           :class="isActive(hit.item) ? 'bg-sidebar-accent' : ''"
           :aria-current="isActive(hit.item) ? 'page' : undefined"
           data-testid="settings-nav-result"
@@ -210,10 +210,10 @@ defineExpose({ focusSearch })
             <component
               :is="rowTag(item)"
               v-bind="rowProps(item)"
-              class="group relative flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left text-sm outline-hidden transition-colors hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+              class="group relative flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-start text-sm outline-hidden transition-colors hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring"
               :class="
                 isBranchActive(item)
-                  ? 'bg-sidebar-accent font-medium before:absolute before:-left-2 before:top-1.5 before:bottom-1.5 before:w-0.5 before:rounded-full before:bg-sidebar-primary'
+                  ? 'bg-sidebar-accent font-medium before:absolute before:-start-2 before:top-1.5 before:bottom-1.5 before:w-0.5 before:rounded-full before:bg-sidebar-primary'
                   : 'font-normal'
               "
               data-testid="settings-nav-item"
@@ -248,13 +248,13 @@ defineExpose({ focusSearch })
                 v-if="item.children?.length"
                 :size="13"
                 class="shrink-0 text-muted-foreground motion-safe:transition-transform motion-safe:duration-150"
-                :class="isBranchOpen(item) ? 'rotate-90' : ''"
+                :class="isBranchOpen(item) ? 'rotate-90' : 'rtl:rotate-180'"
                 aria-hidden="true"
                 data-testid="settings-nav-item-chevron"
               />
             </component>
 
-            <div v-if="isBranchOpen(item)" class="ml-4 mt-0.5 mb-1 border-l border-border/70 pl-2">
+            <div v-if="isBranchOpen(item)" class="ms-4 mt-0.5 mb-1 border-s border-border/70 ps-2">
               <RouterLink
                 v-for="child in item.children"
                 :key="child.id"

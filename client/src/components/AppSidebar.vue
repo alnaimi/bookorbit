@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { Orbit } from '@lucide/vue'
 import type { Library } from '@bookorbit/types'
+import { useLocaleStore } from '@/stores/locale'
 import { formatCompactNumber } from '@/i18n/formatters'
 import { Sidebar, SidebarContent, SidebarHeader, SidebarRail, SidebarSeparator, SidebarTrigger, useSidebar } from '@/components/ui/sidebar'
 import SidebarZone from '@/components/sidebar/SidebarZone.vue'
@@ -34,6 +35,8 @@ import SettingsSidebar from '@/features/settings/components/SettingsSidebar.vue'
 const LibraryCreatorModal = defineAsyncComponent(() => import('@/features/library/components/LibraryCreatorModal.vue'))
 
 const { t } = useI18n()
+const localeStore = useLocaleStore()
+const sidebarSide = computed(() => (localeStore.direction === 'rtl' ? 'right' : 'left'))
 const route = useRoute()
 const { state, isMobile, openMobile, setOpen, setOpenMobile } = useSidebar()
 const { outstandingRequestTotal } = useSidebarDataSync()
@@ -159,7 +162,7 @@ async function onLibrarySaved(library: Library) {
   <CreateCollectionDialog :open="openCreateDialog === 'collection'" @close="closeCreateDialog" />
   <LibraryCreatorModal v-if="openCreateDialog === 'library'" @close="closeCreateDialog" @saved="onLibrarySaved" />
 
-  <Sidebar variant="floating" collapsible="icon">
+  <Sidebar :side="sidebarSide" variant="floating" collapsible="icon">
     <!-- px-4 puts the logo on the same left edge as the nav row icons (group px-2 + row px-2). -->
     <SidebarHeader class="border-b border-sidebar-border px-4 py-2.5 group-data-[collapsible=icon]:px-2">
       <div class="flex min-w-0 items-center gap-1.5 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:gap-1.5">

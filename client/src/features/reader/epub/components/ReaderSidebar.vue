@@ -350,7 +350,7 @@ function togglePinned() {
                 :class="bm.id === activeBookmarkId ? 'bg-primary/10 ring-1 ring-primary/25' : 'hover:bg-muted/50'"
                 :data-reader-active-row="bm.id === activeBookmarkId ? 'bookmark' : undefined"
               >
-                <button type="button" class="flex flex-1 min-w-0 items-start gap-2.5 text-left cursor-pointer" @click="navigateBookmark(bm.cfi)">
+                <button type="button" class="flex flex-1 min-w-0 items-start gap-2.5 text-start cursor-pointer" @click="navigateBookmark(bm.cfi)">
                   <Bookmark :size="14" class="mt-0.5 shrink-0 text-muted-foreground" />
                   <div class="flex-1 min-w-0">
                     <p class="text-[13px] font-medium leading-snug truncate">{{ bm.title || t('reader.sidebar.bookmarkFallback') }}</p>
@@ -443,7 +443,7 @@ function togglePinned() {
                 :data-reader-active-row="ann.id === activeAnnotationId ? 'highlight' : undefined"
               >
                 <div class="flex items-start gap-2">
-                  <button type="button" class="flex flex-1 min-w-0 items-start gap-2 text-left cursor-pointer" @click="navigateAnnotation(ann)">
+                  <button type="button" class="flex flex-1 min-w-0 items-start gap-2 text-start cursor-pointer" @click="navigateAnnotation(ann)">
                     <span class="mt-1.5 w-2.5 h-2.5 rounded-full shrink-0" :style="{ background: ann.color }" />
                     <div class="flex-1 min-w-0">
                       <p class="text-[13px] leading-relaxed line-clamp-3 whitespace-pre-line">{{ ann.text }}</p>
@@ -530,7 +530,7 @@ const TocList = defineComponent({
               'button',
               {
                 class: [
-                  'w-full text-left flex items-center gap-1 px-3 py-1.5 text-[13px] leading-snug transition-colors hover:bg-muted/50',
+                  'w-full text-start flex items-center gap-1 px-3 py-1.5 text-[13px] leading-snug transition-colors hover:bg-muted/50',
                   active ? 'text-primary font-medium bg-primary/8' : 'text-foreground',
                   props.navigationLocked ? 'opacity-60 cursor-not-allowed hover:bg-transparent' : '',
                 ],

@@ -1,7 +1,10 @@
 <script setup lang="ts">
+import { useLocaleStore } from '@/stores/locale'
 import type { Component } from 'vue'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { formatCompactNumber } from '@/i18n/formatters'
+
+const localeStore = useLocaleStore()
 
 defineProps<{
   label: string
@@ -26,7 +29,12 @@ defineProps<{
         {{ formatCompactNumber(count) }}
       </span>
     </PopoverTrigger>
-    <PopoverContent side="right" align="start" :side-offset="8" class="w-72 border-(--shell-border) bg-(--shell-surface) p-1 shell-backdrop">
+    <PopoverContent
+      :side="localeStore.direction === 'rtl' ? 'left' : 'right'"
+      align="start"
+      :side-offset="8"
+      class="w-72 border-(--shell-border) bg-(--shell-surface) p-1 shell-backdrop"
+    >
       <slot />
     </PopoverContent>
   </Popover>

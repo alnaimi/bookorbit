@@ -57,7 +57,7 @@ function isSortableColumn(col: ColumnDef): boolean {
         v-if="selectionMode"
         role="columnheader"
         class="relative select-none border-b border-border px-2 py-2 text-center"
-        :style="{ width: '36px', minWidth: '36px', position: 'sticky', left: '0px', zIndex: 20, background: 'var(--muted)' }"
+        :style="{ width: '36px', minWidth: '36px', position: 'sticky', insetInlineStart: '0px', zIndex: 20, background: 'var(--muted)' }"
       >
         <input
           type="checkbox"
@@ -74,7 +74,7 @@ function isSortableColumn(col: ColumnDef): boolean {
         :key="col.id"
         :data-col-id="col.id"
         role="columnheader"
-        class="group/th relative select-none border-b border-border px-2 py-2 text-left"
+        class="group/th relative select-none border-b border-border px-2 py-2 text-start"
         :aria-sort="
           col.sortField && getSortDir(col.sortField) === 'asc'
             ? 'ascending'
@@ -83,9 +83,9 @@ function isSortableColumn(col: ColumnDef): boolean {
               : 'none'
         "
         :class="[
-          col.pinned === 'right' ? 'border-l border-border/60' : '',
-          dropTargetColId === col.id && dropSide === 'before' ? 'border-l-2 border-primary' : '',
-          dropTargetColId === col.id && dropSide === 'after' ? 'border-r-2 border-primary' : '',
+          col.pinned === 'right' ? 'border-s border-border/60' : '',
+          dropTargetColId === col.id && dropSide === 'before' ? 'border-s-2 border-primary' : '',
+          dropTargetColId === col.id && dropSide === 'after' ? 'border-e-2 border-primary' : '',
           dragSourceColId === col.id ? 'opacity-40' : '',
           col.sortField && getSortDir(col.sortField) !== null && isSortableColumn(col) ? 'bg-primary/5' : '',
         ]"
@@ -95,12 +95,12 @@ function isSortableColumn(col: ColumnDef): boolean {
           ...(col.pinned === 'left' || col.id === 'lockRow'
             ? {
                 position: 'sticky',
-                left: `${(selectionMode ? 36 : 0) + (pinnedLeftOffsets.get(col.id) ?? 0)}px`,
+                insetInlineStart: `${(selectionMode ? 36 : 0) + (pinnedLeftOffsets.get(col.id) ?? 0)}px`,
                 zIndex: 20,
                 background: 'var(--muted)',
               }
             : {}),
-          ...(col.pinned === 'right' ? { position: 'sticky', right: '0', zIndex: 20 } : {}),
+          ...(col.pinned === 'right' ? { position: 'sticky', insetInlineEnd: '0', zIndex: 20 } : {}),
         }"
         :draggable="!isReadOnly && col.pinned === null"
         @dragstart="emit('colDragStart', $event, col.id)"
@@ -114,7 +114,7 @@ function isSortableColumn(col: ColumnDef): boolean {
           <TooltipTrigger as-child>
             <div
               data-col-label
-              class="flex min-w-0 items-center gap-1 overflow-hidden pr-2 hover:text-foreground"
+              class="flex min-w-0 items-center gap-1 overflow-hidden pe-2 hover:text-foreground"
               :class="isSortableColumn(col) ? 'cursor-pointer' : ''"
               @click="(event) => emit('columnSort', col.sortField, event)"
             >
@@ -140,7 +140,7 @@ function isSortableColumn(col: ColumnDef): boolean {
             {{ getSortDir(col.sortField!) ? t('book.table.header.shiftClickSecondarySort') : t('book.table.header.clickToSort') }}
           </TooltipContent>
         </Tooltip>
-        <div v-else data-col-label class="flex min-w-0 items-center gap-1 overflow-hidden pr-2">
+        <div v-else data-col-label class="flex min-w-0 items-center gap-1 overflow-hidden pe-2">
           <GripVertical
             v-if="col.pinned === null && !isReadOnly"
             :size="11"
@@ -150,7 +150,7 @@ function isSortableColumn(col: ColumnDef): boolean {
         </div>
         <div
           v-if="!isReadOnly && col.id !== 'lockRow' && col.id !== 'actions' && col.id !== 'read' && col.id !== 'cover'"
-          class="group/rz absolute right-0 top-0 flex h-full w-4 cursor-col-resize items-center justify-end pr-0.5"
+          class="group/rz absolute end-0 top-0 flex h-full w-4 cursor-col-resize items-center justify-end pe-0.5"
           @mousedown="emit('resizeStart', $event, col.id, col.defaultWidth)"
           @dblclick.stop="emit('autoFitColumn', col.id)"
         >
@@ -158,7 +158,7 @@ function isSortableColumn(col: ColumnDef): boolean {
         </div>
         <div
           v-else-if="col.id === 'cover' || col.id === 'read'"
-          class="pointer-events-none absolute right-0 top-0 flex h-full w-3 items-center justify-end pr-0.5"
+          class="pointer-events-none absolute end-0 top-0 flex h-full w-3 items-center justify-end pe-0.5"
         >
           <div class="h-4 w-[2px] rounded-full bg-border/60 transition-colors group-hover/rz:bg-primary/70" />
         </div>

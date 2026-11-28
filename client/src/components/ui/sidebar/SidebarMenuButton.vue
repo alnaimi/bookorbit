@@ -2,6 +2,7 @@
 import type { Component } from 'vue'
 import type { SidebarMenuButtonProps } from './SidebarMenuButtonChild.vue'
 import { reactiveOmit } from '@vueuse/core'
+import { useDirection } from 'reka-ui'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import SidebarMenuButtonChild from './SidebarMenuButtonChild.vue'
 import { useSidebar } from './utils'
@@ -27,6 +28,7 @@ const props = withDefaults(
 )
 
 const { isMobile, state } = useSidebar()
+const direction = useDirection()
 
 const delegatedProps = reactiveOmit(props, 'tooltip', 'tooltipWhenExpanded')
 </script>
@@ -42,7 +44,11 @@ const delegatedProps = reactiveOmit(props, 'tooltip', 'tooltipWhenExpanded')
         <slot />
       </SidebarMenuButtonChild>
     </TooltipTrigger>
-    <TooltipContent side="right" align="center" :hidden="isMobile || (state !== 'collapsed' && !tooltipWhenExpanded)">
+    <TooltipContent
+      :side="direction === 'rtl' ? 'left' : 'right'"
+      align="center"
+      :hidden="isMobile || (state !== 'collapsed' && !tooltipWhenExpanded)"
+    >
       <template v-if="typeof tooltip === 'string'">
         {{ tooltip }}
       </template>

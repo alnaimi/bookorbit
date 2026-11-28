@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { ConfigProvider } from 'reka-ui'
+import { useLocaleStore } from '@/stores/locale'
 import { watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useChangePasswordDialog } from '@/composables/useChangePasswordDialog'
@@ -28,6 +30,7 @@ const TOASTER_MOBILE_OFFSET = {
 
 const { isOpen } = useChangePasswordDialog()
 
+const localeStore = useLocaleStore()
 const route = useRoute()
 const { user } = useAuth()
 const { unreachable: serverUnreachable } = useSessionBootstrap()
@@ -50,18 +53,20 @@ watch(
 </script>
 
 <template>
-  <TooltipProvider :delay-duration="0">
-    <ServerReconnectScreen v-if="serverUnreachable" />
-    <router-view v-slot="{ Component, route: activeRoute }">
-      <Transition name="page" mode="out-in">
-        <component :is="Component" :key="resolveRouteViewKey(activeRoute)" />
-      </Transition>
-    </router-view>
-    <ChangePasswordDialog v-if="isOpen" />
-    <WhatsNewDialog v-if="popupOpen" />
-    <LegalNotices />
-    <TtsMiniPlayer />
-    <MediaOverlayMiniPlayer />
-    <Toaster rich-colors position="bottom-right" :visible-toasts="5" :gap="8" :offset="TOASTER_OFFSET" :mobile-offset="TOASTER_MOBILE_OFFSET" />
-  </TooltipProvider>
+  <ConfigProvider :dir="localeStore.direction">
+    <TooltipProvider :delay-duration="0">
+      <ServerReconnectScreen v-if="serverUnreachable" />
+      <router-view v-slot="{ Component, route: activeRoute }">
+        <Transition name="page" mode="out-in">
+          <component :is="Component" :key="resolveRouteViewKey(activeRoute)" />
+        </Transition>
+      </router-view>
+      <ChangePasswordDialog v-if="isOpen" />
+      <WhatsNewDialog v-if="popupOpen" />
+      <LegalNotices />
+      <TtsMiniPlayer />
+      <MediaOverlayMiniPlayer />
+      <Toaster rich-colors position="bottom-right" :visible-toasts="5" :gap="8" :offset="TOASTER_OFFSET" :mobile-offset="TOASTER_MOBILE_OFFSET" />
+    </TooltipProvider>
+  </ConfigProvider>
 </template>

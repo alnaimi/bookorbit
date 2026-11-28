@@ -1474,7 +1474,7 @@ onUnmounted(() => {
               <div>
                 <h3 class="text-sm font-semibold tracking-wide uppercase text-foreground mb-1">Mobile Interactions</h3>
                 <p class="text-xs text-muted-foreground mb-4">Optimized for handheld touch reading</p>
-                <div class="space-y-3 text-left">
+                <div class="space-y-3 text-start">
                   <div class="flex items-start gap-2.5">
                     <span class="w-1.5 h-1.5 rounded-full bg-primary mt-1.5" />
                     <div>

@@ -214,7 +214,7 @@ function handleClick() {
           type="button"
           role="option"
           :aria-selected="i === activeIndex"
-          class="w-full truncate px-2.5 py-1 text-left text-sm text-foreground hover:bg-accent"
+          class="w-full truncate px-2.5 py-1 text-start text-sm text-foreground hover:bg-accent"
           :class="{ 'bg-accent': i === activeIndex }"
           @mousedown.prevent="selectSuggestion(s)"
         >

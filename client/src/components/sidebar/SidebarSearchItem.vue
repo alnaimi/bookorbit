@@ -37,6 +37,7 @@ function handleOpen() {
       </span>
       <kbd
         v-if="!isMobile"
+        dir="ltr"
         class="inline-flex h-5 shrink-0 select-none items-center gap-1 rounded-xs border border-(--shell-accent-line) px-1.5 font-mono text-[11px] font-semibold text-muted-foreground group-data-[collapsible=icon]:hidden"
         aria-hidden="true"
       >

@@ -2,6 +2,7 @@
 import { ref, computed, watch, nextTick, onMounted, onUnmounted, onActivated, onDeactivated } from 'vue'
 import { breakpointsTailwind, useBreakpoints } from '@vueuse/core'
 import { useVirtualizer } from '@tanstack/vue-virtual'
+import { useDirection } from 'reka-ui'
 import { formatNumber } from '@/i18n/formatters'
 import { AlertTriangle, ArrowDown, ArrowUp, BookOpen, CheckCircle2, ChevronUp, Loader2, RotateCcw, X } from '@lucide/vue'
 import { useTableColumns, COLUMN_DEFS, COLUMN_DEF_MAP, LOCK_ROW_COLUMN_DEF, type ColumnDef } from '@/features/book/composables/useTableColumns'
@@ -46,6 +47,8 @@ import { useLibraryPermissions } from '@/features/library/composables/useLibrary
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
+const direction = useDirection()
+const isRtl = () => direction.value === 'rtl'
 
 const props = withDefaults(
   defineProps<{
@@ -294,7 +297,7 @@ const {
   startResize,
   autoFitColumn,
   autoFitAllColumns,
-} = useTableResize(scrollContainerRef, displayColumns, setColumnWidth, isReadOnly)
+} = useTableResize(scrollContainerRef, displayColumns, setColumnWidth, isReadOnly, isRtl)
 void _resizingColumnId
 void _isResizableCol
 
@@ -308,7 +311,7 @@ const {
   handleColDragLeave,
   handleColDrop,
   handleColDragEnd,
-} = useTableDragReorder(allColumns, setColumnOrder)
+} = useTableDragReorder(allColumns, setColumnOrder, isRtl)
 void _isDraggableCol
 
 // Column header context menu
@@ -467,6 +470,7 @@ const { focusedRowIndex, focusedColIndex, isFocusedCell, handleTableKeydown } = 
   activeCellKey: editor.activeCellKey,
   selectionMode: () => props.selectionMode ?? false,
   isReadOnly: () => isReadOnly.value,
+  isRtl,
   virtualizer,
   isCellReadOnly,
   onActivate: handleActivate,
@@ -828,7 +832,7 @@ defineExpose({
                 role="gridcell"
                 class="overflow-hidden px-2 bg-background"
                 :class="rowPaddingClass"
-                :style="{ width: '36px', minWidth: '36px', position: 'sticky', left: '0px', zIndex: 20 }"
+                :style="{ width: '36px', minWidth: '36px', position: 'sticky', insetInlineStart: '0px', zIndex: 20 }"
               >
                 <div class="flex items-center justify-center">
                   <input
@@ -850,7 +854,7 @@ defineExpose({
                 class="relative overflow-hidden px-2 align-middle"
                 :class="[
                   rowPaddingClass,
-                  col.pinned === 'right' ? 'border-l border-border/60' : '',
+                  col.pinned === 'right' ? 'border-s border-border/60' : '',
                   col.pinned === null ? (isMandatoryFieldEmpty(rowBook(vItem.index), col.id) ? 'bg-amber-500/5' : '') : '',
                   isCellChanged(rowBook(vItem.index).id, col.id) ? 'book-cell--changed' : '',
                   isFocusedCell(vItem.index, colIdx) && !editor.isActive(rowBook(vItem.index).id, col.id)
@@ -863,7 +867,7 @@ defineExpose({
                   ...(col.pinned === 'left' || col.id === 'lockRow'
                     ? {
                         position: 'sticky',
-                        left: `${(selectionMode ? 36 : 0) + (pinnedLeftOffsets.get(col.id) ?? 0)}px`,
+                        insetInlineStart: `${(selectionMode ? 36 : 0) + (pinnedLeftOffsets.get(col.id) ?? 0)}px`,
                         zIndex: col.id === 'lockRow' ? 20 : 2,
                         background: getPinnedCellBackground(
                           rowBook(vItem.index),
@@ -875,7 +879,7 @@ defineExpose({
                   ...(col.pinned === 'right'
                     ? {
                         position: 'sticky',
-                        right: '0',
+                        insetInlineEnd: '0',
                         zIndex: 2,
                         background: getPinnedCellBackground(
                           rowBook(vItem.index),

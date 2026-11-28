@@ -45,7 +45,7 @@ function isActive(item: SettingsNavItem): boolean {
       :aria-label="t('settings.nav.backToApp')"
       data-testid="settings-sidebar-back"
     >
-      <ArrowLeft :size="16" aria-hidden="true" />
+      <ArrowLeft class="rtl:rotate-180" :size="16" aria-hidden="true" />
     </RouterLink>
 
     <div v-if="isRail" class="flex flex-col items-center gap-1 px-2">

@@ -59,7 +59,13 @@ async function selectLanguage(locale: Locale) {
           </Button>
         </PopoverTrigger>
       </TooltipTrigger>
-      <PopoverContent side="right" align="end" :side-offset="12" :reference="anchor ?? undefined" class="w-80 p-1">
+      <PopoverContent
+        :side="localeStore.direction === 'rtl' ? 'left' : 'right'"
+        align="end"
+        :side-offset="12"
+        :reference="anchor ?? undefined"
+        class="w-80 p-1"
+      >
         <LanguagePicker :autofocus="popoverOpen" class="max-h-[min(26rem,calc(100dvh-8rem))]" @select="selectLanguage" />
       </PopoverContent>
     </Popover>

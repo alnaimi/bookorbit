@@ -8,10 +8,12 @@ export function useTableResize(
   displayColumns: Ref<ColumnDef[]>,
   setColumnWidth: (id: string, px: number) => void,
   isReadOnly: Ref<boolean>,
+  isRtl = () => false,
 ) {
   const resizingColumnId = ref<string | null>(null)
   const resizeStartX = ref(0)
   const resizeStartWidth = ref(0)
+  let resizeDirection = 1
 
   function isResizableCol(col: ColumnDef): boolean {
     return !isReadOnly.value && !NON_RESIZABLE_COLUMNS.has(col.id)
@@ -23,12 +25,13 @@ export function useTableResize(
     resizingColumnId.value = colId
     resizeStartX.value = e.clientX
     resizeStartWidth.value = currentWidth
+    resizeDirection = isRtl() ? -1 : 1
     e.preventDefault()
   }
 
   function onResizeMove(e: MouseEvent) {
     if (!resizingColumnId.value) return
-    const delta = e.clientX - resizeStartX.value
+    const delta = (e.clientX - resizeStartX.value) * resizeDirection
     setColumnWidth(resizingColumnId.value, resizeStartWidth.value + delta)
   }
 

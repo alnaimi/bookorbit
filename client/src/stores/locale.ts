@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
-import { DEFAULT_LOCALE, isSupportedLocale, matchSupportedLocale, type Locale } from '@bookorbit/types'
+import { computed, ref } from 'vue'
+import { DEFAULT_LOCALE, LOCALE_DIRECTIONS, isSupportedLocale, matchSupportedLocale, type Locale } from '@bookorbit/types'
 import { storage } from '@/services/storage'
 import { activateI18nLocale, loadLocaleMessages } from '@/i18n'
 
@@ -24,6 +24,7 @@ export function detectInitialLocale(): Locale {
 
 export const useLocaleStore = defineStore('locale', () => {
   const locale = ref<Locale>(detectInitialLocale())
+  const direction = computed(() => LOCALE_DIRECTIONS[locale.value])
   let activationId = 0
 
   async function setLocale(next: Locale): Promise<void> {
@@ -35,5 +36,5 @@ export const useLocaleStore = defineStore('locale', () => {
     storage.set(STORAGE_KEY, next)
   }
 
-  return { locale, setLocale }
+  return { locale, direction, setLocale }
 })

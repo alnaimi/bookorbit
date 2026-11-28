@@ -69,8 +69,11 @@ describe('useTableDragReorder', () => {
     expect(dropSide.value).toBe('before')
   })
 
-  it('drag over on the right side of target sets "after"', () => {
-    const { handleColDragStart, handleColDragOver, dropSide } = useTableDragReorder(allColumns, setOrderSpy)
+  it.each([
+    ['ltr', 'after'],
+    ['rtl', 'before'],
+  ])('drag over on the right sets %s ordering to %s', (direction, expected) => {
+    const { handleColDragStart, handleColDragOver, dropSide } = useTableDragReorder(allColumns, setOrderSpy, () => direction === 'rtl')
     handleColDragStart(
       { dataTransfer: { effectAllowed: '', setData: vi.fn<(format: string, data: string) => void>() } } as unknown as DragEvent,
       'title',
@@ -96,7 +99,7 @@ describe('useTableDragReorder', () => {
       dataTransfer: { dropEffect: '' },
     } as unknown as DragEvent
     handleColDragOver(overEvent, allColumns.value[2]!)
-    expect(dropSide.value).toBe('after')
+    expect(dropSide.value).toBe(expected)
   })
 
   it('drag over same column does nothing', () => {

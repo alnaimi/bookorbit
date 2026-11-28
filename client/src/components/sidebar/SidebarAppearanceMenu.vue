@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useLocaleStore } from '@/stores/locale'
 import { computed, ref, type HTMLAttributes } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Palette } from '@lucide/vue'
@@ -17,6 +18,8 @@ import SurfacePalettePicker from '@/components/SurfacePalettePicker.vue'
 import ThemePicker from '@/components/ThemePicker.vue'
 import { ACCENT_OPTIONS } from '@/lib/theme-accent-meta'
 import { BACKGROUND_OPTIONS, RADIUS_OPTIONS, useThemeStore } from '@/stores/theme'
+
+const localeStore = useLocaleStore()
 
 defineProps<{
   controlClass: HTMLAttributes['class']
@@ -71,7 +74,13 @@ function openSheet() {
           </Button>
         </PopoverTrigger>
       </TooltipTrigger>
-      <PopoverContent class="w-80 p-4" side="right" align="end" :side-offset="12" :reference="anchor ?? undefined">
+      <PopoverContent
+        class="w-80 p-4"
+        :side="localeStore.direction === 'rtl' ? 'left' : 'right'"
+        align="end"
+        :side-offset="12"
+        :reference="anchor ?? undefined"
+      >
         <div class="space-y-4">
           <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground">{{ t('components.appHeader.appearance') }}</p>
           <div class="space-y-2">

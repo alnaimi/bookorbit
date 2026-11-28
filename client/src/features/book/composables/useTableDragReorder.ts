@@ -1,7 +1,7 @@
 import { ref, type Ref } from 'vue'
 import type { ColumnDef } from './useTableColumns'
 
-export function useTableDragReorder(allColumns: Ref<ColumnDef[]>, setColumnOrder: (order: string[]) => void) {
+export function useTableDragReorder(allColumns: Ref<ColumnDef[]>, setColumnOrder: (order: string[]) => void, isRtl = () => false) {
   const dragSourceColId = ref<string | null>(null)
   const dropTargetColId = ref<string | null>(null)
   const dropSide = ref<'before' | 'after' | null>(null)
@@ -26,7 +26,8 @@ export function useTableDragReorder(allColumns: Ref<ColumnDef[]>, setColumnOrder
     const rect = target.getBoundingClientRect()
     const midX = rect.left + rect.width / 2
     dropTargetColId.value = col.id
-    dropSide.value = e.clientX < midX ? 'before' : 'after'
+    const isBefore = isRtl() ? e.clientX > midX : e.clientX < midX
+    dropSide.value = isBefore ? 'before' : 'after'
   }
 
   function handleColDragLeave(colId: string) {

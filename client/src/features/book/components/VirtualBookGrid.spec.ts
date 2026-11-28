@@ -378,7 +378,7 @@ describe('VirtualBookGrid', () => {
         props: { books: [makeBook(1)], coverSize: 120, gridGap: 12, railGutter: true },
       })
 
-      expect(wrapper.classes()).toContain('pr-10')
+      expect(wrapper.classes()).toContain('pe-10')
     })
 
     it('reserves a wider right gutter for the temporal rail', () => {
@@ -386,7 +386,7 @@ describe('VirtualBookGrid', () => {
         props: { books: [makeBook(1)], coverSize: 120, gridGap: 12, railGutter: true, railGutterKind: 'temporal' },
       })
 
-      expect(wrapper.classes()).toContain('pr-14')
+      expect(wrapper.classes()).toContain('pe-14')
     })
 
     it('reserves the widest right gutter for categorical labels', () => {
@@ -394,7 +394,7 @@ describe('VirtualBookGrid', () => {
         props: { books: [makeBook(1)], coverSize: 120, gridGap: 12, railGutter: true, railGutterKind: 'category' },
       })
 
-      expect(wrapper.classes()).toContain('pr-22')
+      expect(wrapper.classes()).toContain('pe-22')
     })
   })
 

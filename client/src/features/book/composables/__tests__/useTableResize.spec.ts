@@ -105,6 +105,14 @@ describe('useTableResize', () => {
     expect(resizingColumnId.value).toBeNull()
   })
 
+  it('widens columns when dragged left in RTL', () => {
+    const { startResize } = useTableResize(scrollRef, displayColumns, setWidthSpy, isReadOnly, () => true)
+    startResize(new MouseEvent('mousedown', { clientX: 100 }), 'title', 200)
+    document.dispatchEvent(new MouseEvent('mousemove', { clientX: 70 }))
+    document.dispatchEvent(new MouseEvent('mouseup'))
+    expect(setWidthSpy).toHaveBeenCalledWith('title', 230)
+  })
+
   it('mouse move without active resize does not call setColumnWidth', () => {
     useTableResize(scrollRef, displayColumns, setWidthSpy, isReadOnly)
     document.dispatchEvent(new MouseEvent('mousemove', { clientX: 200 }))
