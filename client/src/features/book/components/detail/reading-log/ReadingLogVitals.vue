@@ -10,6 +10,7 @@ import { fetchBookProgress } from '@/lib/reading-progress'
 import { formatDate, formatNumber, formatRelativeFromNow } from '@/i18n/formatters'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { STATUS_COLORS, STATUS_ICONS, STATUS_OPTIONS, useBookStatus } from '@/features/book/composables/useBookStatus'
+import { STATUS_LABEL_KEYS } from '@/features/book/lib/reading-status-labels'
 import { useReadingLogInsights } from '@/features/book/composables/useReadingLogInsights'
 import { readingDateToDateKey } from '@/features/book/lib/reading-date'
 import AchievementProgressRing from '@/features/achievements/components/AchievementProgressRing.vue'
@@ -270,7 +271,7 @@ const formatLine = computed(() =>
     .join(' · '),
 )
 
-const currentStatusOption = computed(() => STATUS_OPTIONS.find((option) => option.value === (localReadStatus.value ?? 'unread')))
+const currentStatusLabel = computed(() => t(STATUS_LABEL_KEYS[localReadStatus.value ?? 'unread']))
 
 // A book with no sessions still answers with a stats object of zeros, so a null one means the
 // first load has not landed. Printing its zeros claims the book is unread until the real count
@@ -348,14 +349,14 @@ function handleAddSession() {
                 class="size-4 shrink-0"
                 :class="STATUS_COLORS[localReadStatus ?? 'unread']"
               />
-              <span class="truncate">{{ currentStatusOption?.label }}</span>
+              <span class="truncate">{{ currentStatusLabel }}</span>
               <ChevronDown class="size-3.5 shrink-0 text-muted-foreground" />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start">
             <DropdownMenuItem v-for="option in STATUS_OPTIONS" :key="option.value" @click="handleSetReadStatus(option.value)">
               <component :is="STATUS_ICONS[option.value]" class="mr-2 size-4" :class="STATUS_COLORS[option.value]" />
-              {{ option.label }}
+              {{ t(STATUS_LABEL_KEYS[option.value]) }}
               <Check v-if="localReadStatus === option.value" class="ml-auto size-3 text-primary" />
             </DropdownMenuItem>
           </DropdownMenuContent>

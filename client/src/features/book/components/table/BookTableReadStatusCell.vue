@@ -3,6 +3,7 @@ import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ChevronDown } from '@lucide/vue'
 import { STATUS_OPTIONS, STATUS_ICONS, STATUS_COLORS } from '@/features/book/composables/useBookStatus'
+import { STATUS_LABEL_KEYS } from '@/features/book/lib/reading-status-labels'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import type { ReadStatus, UserBookStatus } from '@bookorbit/types'
 
@@ -27,7 +28,7 @@ const saving = ref(false)
 const currentStatus = computed<ReadStatus>(() => props.value?.status ?? 'unread')
 const CurrentIcon = computed(() => STATUS_ICONS[currentStatus.value] as unknown)
 const currentColor = computed(() => STATUS_COLORS[currentStatus.value])
-const currentLabel = computed(() => STATUS_OPTIONS.find((o) => o.value === currentStatus.value)?.label ?? t('book.table.readStatus.unread'))
+const currentLabel = computed(() => t(STATUS_LABEL_KEYS[currentStatus.value]))
 
 watch(
   () => props.isActive,
@@ -71,7 +72,7 @@ function handleTab(e: KeyboardEvent) {
         >
           <component :is="CurrentIcon" :size="12" />
           <span class="truncate">{{ currentLabel }}</span>
-          <ChevronDown v-if="!isReadOnly" :size="10" class="ml-auto shrink-0 text-muted-foreground" />
+          <ChevronDown v-if="!isReadOnly" :size="10" class="ms-auto shrink-0 text-muted-foreground" />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" class="min-w-[140px]" :trap-focus="false" @keydown.tab.prevent="handleTab">
@@ -83,7 +84,7 @@ function handleTab(e: KeyboardEvent) {
           @select="selectOption(opt.value)"
         >
           <component :is="STATUS_ICONS[opt.value]" :size="12" :class="STATUS_COLORS[opt.value]" />
-          {{ opt.label }}
+          {{ t(STATUS_LABEL_KEYS[opt.value]) }}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -9,6 +9,7 @@ Everything in this document except the last section concerns the web client. The
 | Application locale   | Crowdin language ID | Catalog        |
 | -------------------- | ------------------- | -------------- |
 | English              | Source language     | `en.json`      |
+| Arabic               | `ar`                | `ar.json`      |
 | Czech                | `cs`                | `cs.json`      |
 | Danish               | `da`                | `da.json`      |
 | German               | `de`                | `de.json`      |

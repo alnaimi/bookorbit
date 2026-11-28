@@ -34,6 +34,7 @@ import {
   TriangleAlert,
 } from '@lucide/vue'
 import { useBookStatus, STATUS_OPTIONS, STATUS_ICONS, STATUS_COLORS } from '../composables/useBookStatus'
+import { STATUS_LABEL_KEYS } from '@/features/book/lib/reading-status-labels'
 import type { ReadStatus } from '@bookorbit/types'
 import {
   DropdownMenu,
@@ -845,7 +846,7 @@ const secondaryLabelLocation = computed(() => (props.selectionMode ? null : reso
                     <DropdownMenuSubContent>
                       <DropdownMenuItem v-for="opt in STATUS_OPTIONS" :key="opt.value" @click="handleSetStatus(opt.value)">
                         <component :is="STATUS_ICONS[opt.value]" class="size-4 mr-2" :class="STATUS_COLORS[opt.value]" />
-                        {{ opt.label }}
+                        {{ t(STATUS_LABEL_KEYS[opt.value]) }}
                         <Check v-if="localReadStatus === opt.value" class="size-3 ml-auto text-primary" />
                       </DropdownMenuItem>
                     </DropdownMenuSubContent>
@@ -996,7 +997,7 @@ const secondaryLabelLocation = computed(() => (props.selectionMode ? null : reso
               <DropdownMenuSubContent>
                 <DropdownMenuItem v-for="opt in STATUS_OPTIONS" :key="opt.value" @click="handleSetStatus(opt.value)">
                   <component :is="STATUS_ICONS[opt.value]" class="size-4 mr-2" :class="STATUS_COLORS[opt.value]" />
-                  {{ opt.label }}
+                  {{ t(STATUS_LABEL_KEYS[opt.value]) }}
                   <Check v-if="localReadStatus === opt.value" class="size-3 ml-auto text-primary" />
                 </DropdownMenuItem>
               </DropdownMenuSubContent>

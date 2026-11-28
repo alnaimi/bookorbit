@@ -2,6 +2,7 @@
 import { Button } from '@/components/ui/button'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
 import type { OidcProviderPublic, UserSettings } from '@bookorbit/types'
 import { Clock, KeyRound, Link, LinkIcon, MapPin, Save, Trash2, Trophy, Upload } from '@lucide/vue'
 import { toast } from 'vue-sonner'
@@ -21,12 +22,25 @@ import { useLoginOptions } from '@/features/auth/composables/useLoginOptions'
 const props = withDefaults(defineProps<{ embedded?: boolean }>(), { embedded: false })
 
 const { t } = useI18n()
+const router = useRouter()
 const { user, me } = useAuth()
 const { isDemoRestrictedAccount } = usePermissions()
 const { open: openChangePassword } = useChangePasswordDialog()
 const { uploading, removing, uploadAvatar, removeAvatar } = useProfileAvatar()
 const { resetTour } = useOnboardingTour()
 const { loginOptions, fetchLoginOptions } = useLoginOptions()
+
+async function handleRestartTour() {
+  try {
+    if (await resetTour()) {
+      await router.push({ name: 'dashboard' })
+      return
+    }
+  } catch {
+    // A failed reset leaves the reader on the account page.
+  }
+  toast.error(t('auth.errors.generic'))
+}
 
 const fileInput = ref<HTMLInputElement | null>(null)
 const savingProfile = ref(false)
@@ -498,7 +512,7 @@ function closeUnlinkDialog() {
               <p class="settings-hint">{{ t('settings.account.tour.description') }}</p>
             </div>
           </div>
-          <Button variant="outline" size="sm" type="button" @click="resetTour">{{ t('settings.account.tour.action') }}</Button>
+          <Button variant="outline" size="sm" type="button" @click="handleRestartTour">{{ t('settings.account.tour.action') }}</Button>
         </div>
       </div>
     </section>

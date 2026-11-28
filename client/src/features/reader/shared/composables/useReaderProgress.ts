@@ -1,4 +1,6 @@
 import { computed, onUnmounted, ref, unref, type MaybeRef, type Ref } from 'vue'
+import { i18n } from '@/i18n'
+import { formatNumber, formatPercent } from '@/i18n/formatters'
 import { fetchFileProgress, saveReadingProgress } from '@/lib/reading-progress'
 import type { FoliateRenderer, RelocateDetail } from '../../epub/composables/useFoliate'
 
@@ -69,12 +71,12 @@ function positionStamp(data: Record<string, unknown>): number {
 
 export function formatTimeRemaining(minutes: number): string {
   if (!Number.isFinite(minutes) || minutes < 0) return ''
-  if (minutes < 1) return '< 1 min'
-  if (minutes < 60) return `${Math.round(minutes)} min`
+  if (minutes < 1) return i18n.global.t('reader.footer.underMinute')
+  if (minutes < 60) return i18n.global.t('reader.footer.minutes', { minutes: formatNumber(Math.round(minutes)) })
   const hours = Math.floor(minutes / 60)
   const remainder = Math.round(minutes % 60)
-  if (remainder === 0) return `${hours} hr`
-  return `${hours} hr ${remainder} min`
+  if (remainder === 0) return i18n.global.t('reader.footer.hours', { hours: formatNumber(hours) })
+  return i18n.global.t('reader.footer.hoursMinutes', { hours: formatNumber(hours), minutes: formatNumber(remainder) })
 }
 
 export function useReaderProgress(
@@ -352,22 +354,31 @@ export function useReaderProgress(
   }
 
   function buildFooterContent(mode: FooterDisplayMode): { left: string; right: string } {
-    const pct = Math.round(fraction.value * 100)
+    const pct = formatPercent(fraction.value)
 
     switch (mode) {
       case 0: {
-        const left = locationTotal.value > 0 ? `Page ${locationCurrent.value + 1} of ${locationTotal.value}` : ''
-        return { left, right: `${pct}%` }
+        const left =
+          locationTotal.value > 0
+            ? i18n.global.t('common.pagination.pageOf', {
+                page: formatNumber(locationCurrent.value + 1),
+                totalPages: formatNumber(locationTotal.value),
+              })
+            : ''
+        return { left, right: pct }
       }
       case 1: {
-        const elapsed = elapsedMinutes.value
-        const left = elapsed > 0 ? `Reading: ${elapsed}m` : 'Reading: < 1m'
-        const right = timeTotal.value > 0 ? `${formatTimeRemaining(timeTotal.value)} left` : `${pct}%`
+        const left = i18n.global.t('reader.footer.elapsed', { duration: formatTimeRemaining(elapsedMinutes.value) })
+        const right = timeTotal.value > 0 ? i18n.global.t('reader.footer.timeLeft', { duration: formatTimeRemaining(timeTotal.value) }) : pct
         return { left, right }
       }
       case 2: {
-        const left = sectionTotal.value > 0 ? `Ch. ${sectionCurrent.value + 1} of ${sectionTotal.value}` : ''
-        const right = timeSection.value > 0 ? `${formatTimeRemaining(timeSection.value)} left in ch.` : `${pct}%`
+        const left =
+          sectionTotal.value > 0
+            ? i18n.global.t('reader.footer.chapterOf', { chapter: formatNumber(sectionCurrent.value + 1), total: formatNumber(sectionTotal.value) })
+            : ''
+        const right =
+          timeSection.value > 0 ? i18n.global.t('reader.footer.chapterTimeLeft', { duration: formatTimeRemaining(timeSection.value) }) : pct
         return { left, right }
       }
     }
@@ -396,6 +407,7 @@ export function useReaderProgress(
       if (isSingleColumn) {
         const spacer = document.createElement('span')
         const chapterSpan = document.createElement('span')
+        chapterSpan.dir = 'auto'
         chapterSpan.textContent = chapterTitle.value || ''
         chapterSpan.style.textAlign = 'right'
         div.style.justifyContent = 'left'
@@ -404,6 +416,7 @@ export function useReaderProgress(
       } else {
         if (index === 0) {
           const chapterSpan = document.createElement('span')
+          chapterSpan.dir = 'auto'
           chapterSpan.textContent = chapterTitle.value || ''
           chapterSpan.style.textAlign = 'left'
           div.appendChild(chapterSpan)
@@ -431,10 +444,12 @@ export function useReaderProgress(
 
       if (isSingleColumn) {
         const leftSpan = document.createElement('span')
+        leftSpan.dir = 'auto'
         leftSpan.textContent = left
         leftSpan.style.textAlign = 'left'
 
         const rightSpan = document.createElement('span')
+        rightSpan.dir = 'auto'
         rightSpan.textContent = right
         rightSpan.style.textAlign = 'right'
 
@@ -443,6 +458,7 @@ export function useReaderProgress(
       } else {
         if (index === 0) {
           const leftSpan = document.createElement('span')
+          leftSpan.dir = 'auto'
           leftSpan.textContent = left
           leftSpan.style.textAlign = 'left'
           div.appendChild(leftSpan)
@@ -452,6 +468,7 @@ export function useReaderProgress(
           div.appendChild(spacer)
 
           const rightSpan = document.createElement('span')
+          rightSpan.dir = 'auto'
           rightSpan.textContent = right
           rightSpan.style.textAlign = 'right'
           div.appendChild(rightSpan)

@@ -1,5 +1,6 @@
 export const SUPPORTED_LOCALES = [
   "en",
+  "ar",
   "cs",
   "da",
   "de",
@@ -32,6 +33,7 @@ export const DEFAULT_LOCALE: Locale = "en";
 /** Native display names for each supported locale, shown in the language picker. */
 export const LOCALE_LABELS: Record<Locale, string> = {
   en: "English",
+  ar: "العربية",
   cs: "Čeština",
   da: "Dansk",
   de: "Deutsch",
@@ -60,6 +62,7 @@ export const LOCALE_LABELS: Record<Locale, string> = {
 
 export const LOCALE_DIRECTIONS: Record<Locale, "ltr" | "rtl"> = {
   en: "ltr",
+  ar: "rtl",
   cs: "ltr",
   da: "ltr",
   de: "ltr",

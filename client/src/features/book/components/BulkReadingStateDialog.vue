@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import type { ReadStatus } from '@bookorbit/types'
 import { DialogContent, DialogDescription, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from 'reka-ui'
 import { STATUS_OPTIONS, type BulkReadingStatePatch } from '@/features/book/composables/useBookStatus'
+import { STATUS_LABEL_KEYS } from '@/features/book/lib/reading-status-labels'
 
 type DateMode = 'set' | 'clear'
 
@@ -26,17 +27,6 @@ const startedAt = ref('')
 const finishedAtEnabled = ref(true)
 const finishedAtMode = ref<DateMode>('clear')
 const finishedAt = ref('')
-
-const STATUS_LABEL_KEYS: Record<ReadStatus, string> = {
-  unread: 'book.readStatus.unread',
-  want_to_read: 'book.readStatus.wantToRead',
-  reading: 'book.readStatus.reading',
-  on_hold: 'book.readStatus.onHold',
-  rereading: 'book.readStatus.rereading',
-  read: 'book.readStatus.read',
-  skimmed: 'book.readStatus.skimmed',
-  abandoned: 'book.readStatus.abandoned',
-}
 
 const localizedStatusOptions = computed(() => STATUS_OPTIONS.map((option) => ({ ...option, label: t(STATUS_LABEL_KEYS[option.value]) })))
 

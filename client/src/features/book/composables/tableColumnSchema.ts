@@ -46,6 +46,7 @@ export type CellType =
 export type ColumnDef = {
   id: string
   header: string
+  headerKey?: string
   cellType: CellType
   isEditable: boolean
   sortField: SortField | null
@@ -140,6 +141,7 @@ export const COLUMN_DEFS: ColumnDef[] = [
   {
     id: 'title',
     header: 'Title',
+    headerKey: 'book.table.columns.title',
     cellType: 'text',
     isEditable: true,
     sortField: 'title',
@@ -153,6 +155,7 @@ export const COLUMN_DEFS: ColumnDef[] = [
   {
     id: 'authors',
     header: 'Authors',
+    headerKey: 'book.table.columns.authors',
     cellType: 'chips',
     isEditable: true,
     sortField: 'author',
@@ -166,6 +169,7 @@ export const COLUMN_DEFS: ColumnDef[] = [
   {
     id: 'seriesName',
     header: 'Series',
+    headerKey: 'book.table.columns.seriesName',
     cellType: 'text',
     isEditable: true,
     sortField: 'series',
@@ -179,6 +183,7 @@ export const COLUMN_DEFS: ColumnDef[] = [
   {
     id: 'seriesIndex',
     header: '#',
+    headerKey: 'book.table.columns.seriesIndex',
     cellType: 'number',
     isEditable: true,
     sortField: 'seriesIndex',
@@ -192,6 +197,7 @@ export const COLUMN_DEFS: ColumnDef[] = [
   {
     id: 'publishedDate',
     header: 'Published',
+    headerKey: 'book.table.columns.publishedDate',
     cellType: 'date',
     isEditable: false,
     sortField: 'publishedDate',
@@ -205,6 +211,7 @@ export const COLUMN_DEFS: ColumnDef[] = [
   {
     id: 'publishedYear',
     header: 'Year',
+    headerKey: 'book.table.columns.publishedYear',
     cellType: 'number',
     isEditable: true,
     sortField: 'publishedYear',
@@ -218,6 +225,7 @@ export const COLUMN_DEFS: ColumnDef[] = [
   {
     id: 'language',
     header: 'Language',
+    headerKey: 'book.table.columns.language',
     cellType: 'text',
     isEditable: true,
     sortField: 'language',
@@ -231,6 +239,7 @@ export const COLUMN_DEFS: ColumnDef[] = [
   {
     id: 'rating',
     header: 'Rating',
+    headerKey: 'book.table.columns.rating',
     cellType: 'rating',
     isEditable: true,
     sortField: 'rating',
@@ -244,6 +253,7 @@ export const COLUMN_DEFS: ColumnDef[] = [
   {
     id: 'metadataScore',
     header: 'Metadata Score',
+    headerKey: 'book.table.columns.metadataScore',
     cellType: 'number',
     isEditable: false,
     sortField: 'metadataScore',
@@ -256,6 +266,7 @@ export const COLUMN_DEFS: ColumnDef[] = [
   {
     id: 'genres',
     header: 'Genres',
+    headerKey: 'book.table.columns.genres',
     cellType: 'chips',
     isEditable: true,
     sortField: null,
@@ -269,6 +280,7 @@ export const COLUMN_DEFS: ColumnDef[] = [
   {
     id: 'tags',
     header: 'Tags',
+    headerKey: 'book.table.columns.tags',
     cellType: 'chips',
     isEditable: true,
     sortField: null,
@@ -282,6 +294,7 @@ export const COLUMN_DEFS: ColumnDef[] = [
   {
     id: 'subtitle',
     header: 'Subtitle',
+    headerKey: 'book.table.columns.subtitle',
     cellType: 'text',
     isEditable: true,
     sortField: null,
@@ -295,6 +308,7 @@ export const COLUMN_DEFS: ColumnDef[] = [
   {
     id: 'publisher',
     header: 'Publisher',
+    headerKey: 'book.table.columns.publisher',
     cellType: 'text',
     isEditable: true,
     sortField: 'publisher',
@@ -308,6 +322,7 @@ export const COLUMN_DEFS: ColumnDef[] = [
   {
     id: 'pageCount',
     header: 'Pages',
+    headerKey: 'book.table.columns.pageCount',
     cellType: 'number',
     isEditable: true,
     sortField: 'pageCount',
@@ -321,6 +336,7 @@ export const COLUMN_DEFS: ColumnDef[] = [
   {
     id: 'isbn13',
     header: 'ISBN-13',
+    headerKey: 'book.table.columns.isbn13',
     cellType: 'text',
     isEditable: false,
     sortField: null,
@@ -333,6 +349,7 @@ export const COLUMN_DEFS: ColumnDef[] = [
   {
     id: 'narrators',
     header: 'Narrators',
+    headerKey: 'book.table.columns.narrators',
     cellType: 'chips',
     isEditable: true,
     sortField: null,
@@ -346,6 +363,7 @@ export const COLUMN_DEFS: ColumnDef[] = [
   {
     id: 'readingProgress',
     header: 'Progress',
+    headerKey: 'book.table.columns.readingProgress',
     cellType: 'progress',
     isEditable: false,
     sortField: 'readProgress',
@@ -358,6 +376,7 @@ export const COLUMN_DEFS: ColumnDef[] = [
   {
     id: 'finishedAt',
     header: 'Date Read',
+    headerKey: 'book.table.columns.finishedAt',
     cellType: 'date',
     isEditable: false,
     sortField: 'finishedAt',
@@ -370,6 +389,7 @@ export const COLUMN_DEFS: ColumnDef[] = [
   {
     id: 'readStatus',
     header: 'Status',
+    headerKey: 'book.table.columns.readStatus',
     cellType: 'readStatus',
     isEditable: true,
     sortField: 'readStatus',
@@ -382,6 +402,7 @@ export const COLUMN_DEFS: ColumnDef[] = [
   {
     id: 'format',
     header: 'Format',
+    headerKey: 'book.table.columns.format',
     cellType: 'format',
     isEditable: false,
     sortField: 'format',
@@ -393,6 +414,7 @@ export const COLUMN_DEFS: ColumnDef[] = [
   {
     id: 'fileSize',
     header: 'File Size',
+    headerKey: 'book.table.columns.fileSize',
     cellType: 'text',
     isEditable: false,
     sortField: 'fileSize',
@@ -405,6 +427,7 @@ export const COLUMN_DEFS: ColumnDef[] = [
   {
     id: 'updatedAt',
     header: 'Updated',
+    headerKey: 'book.table.columns.updatedAt',
     cellType: 'date',
     isEditable: false,
     sortField: 'updatedAt',
@@ -417,6 +440,7 @@ export const COLUMN_DEFS: ColumnDef[] = [
   {
     id: 'addedAt',
     header: 'Added',
+    headerKey: 'book.table.columns.addedAt',
     cellType: 'date',
     isEditable: false,
     sortField: 'addedAt',

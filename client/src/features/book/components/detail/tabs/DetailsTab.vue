@@ -50,6 +50,7 @@ import type {
   UserBookStatus,
 } from '@bookorbit/types'
 import { STATUS_OPTIONS, STATUS_ICONS, STATUS_COLORS, useBookStatus } from '@/features/book/composables/useBookStatus'
+import { STATUS_LABEL_KEYS } from '@/features/book/lib/reading-status-labels'
 import BookDownloadButton from '@/features/book/components/BookDownloadButton.vue'
 import DiscoverRow from '@/features/book/components/detail/DiscoverRow.vue'
 import BookCoverArtwork from '@/features/book/components/BookCoverArtwork.vue'
@@ -1589,14 +1590,14 @@ watch(
               <DropdownMenuTrigger as-child>
                 <button class="flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground">
                   <component :is="STATUS_ICONS[localReadStatus ?? 'unread']" class="size-3.5" :class="STATUS_COLORS[localReadStatus ?? 'unread']" />
-                  {{ STATUS_OPTIONS.find((o) => o.value === (localReadStatus ?? 'unread'))?.label }}
+                  {{ t(STATUS_LABEL_KEYS[localReadStatus ?? 'unread']) }}
                   <ChevronDown class="size-3 opacity-60" />
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start">
                 <DropdownMenuItem v-for="opt in STATUS_OPTIONS" :key="opt.value" @click="handleSetReadStatus(opt.value)">
                   <component :is="STATUS_ICONS[opt.value]" class="mr-2 size-4" :class="STATUS_COLORS[opt.value]" />
-                  {{ opt.label }}
+                  {{ t(STATUS_LABEL_KEYS[opt.value]) }}
                   <Check v-if="localReadStatus === opt.value" class="ml-auto size-3 text-primary" />
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -1883,14 +1884,14 @@ watch(
             <DropdownMenuTrigger as-child>
               <button class="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">
                 <component :is="STATUS_ICONS[localReadStatus ?? 'unread']" class="size-3.5" :class="STATUS_COLORS[localReadStatus ?? 'unread']" />
-                {{ STATUS_OPTIONS.find((o) => o.value === (localReadStatus ?? 'unread'))?.label }}
+                {{ t(STATUS_LABEL_KEYS[localReadStatus ?? 'unread']) }}
                 <ChevronDown class="size-3 opacity-60" />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
               <DropdownMenuItem v-for="opt in STATUS_OPTIONS" :key="opt.value" @click="handleSetReadStatus(opt.value)">
                 <component :is="STATUS_ICONS[opt.value]" class="size-4 mr-2" :class="STATUS_COLORS[opt.value]" />
-                {{ opt.label }}
+                {{ t(STATUS_LABEL_KEYS[opt.value]) }}
                 <Check v-if="localReadStatus === opt.value" class="size-3 ml-auto text-primary" />
               </DropdownMenuItem>
             </DropdownMenuContent>

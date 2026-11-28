@@ -23,6 +23,7 @@ import slovak from '@/locales/sk.json'
 import sl from '@/locales/sl.json'
 import sv from '@/locales/sv.json'
 import turkish from '@/locales/tr.json'
+import ar from '@/locales/ar.json'
 import uk from '@/locales/uk.json'
 import zh from '@/locales/zh.json'
 import traditionalChinese from '@/locales/zh-Hant.json'
@@ -273,6 +274,7 @@ describe('ICU message compilation', () => {
     ['sl', sl, [0, 1, 2, 3, 5]],
     ['sv', sv, [0, 1, 2]],
     ['tr', turkish, [0, 1, 2]],
+    ['ar', ar, [0, 1, 2, 3, 11, 100, 1.5]],
     ['uk', uk, [0, 1, 2, 5, 1.5]],
     ['zh', zh, [0, 1, 2]],
     ['zh-Hant', traditionalChinese, [0, 1, 2]],

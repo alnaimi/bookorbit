@@ -2,6 +2,7 @@ import { computed, ref, watch } from 'vue'
 import type { Ref } from 'vue'
 import { watchDebounced } from '@vueuse/core'
 import { storage } from '@/services/storage'
+import { i18n } from '@/i18n'
 import type { CustomMetadataFieldSummary, TableLayoutState, TableViewType } from '@bookorbit/types'
 import {
   type ColumnId,
@@ -94,7 +95,10 @@ export function useTableColumns(viewType: TableViewType, customFields?: Ref<Cust
   })
 
   const combinedColumnMap = computed<Map<string, ColumnDef>>(() => {
-    const map = new Map<string, ColumnDef>(COLUMN_DEF_MAP)
+    const map = new Map<string, ColumnDef>()
+    for (const def of COLUMN_DEFS) {
+      map.set(def.id, def.headerKey ? { ...def, header: i18n.global.t(def.headerKey) } : def)
+    }
     for (const def of customColumnDefs.value) {
       map.set(def.id, def)
     }

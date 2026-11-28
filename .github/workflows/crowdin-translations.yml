@@ -93,6 +93,7 @@ jobs:
         with:
           token: ${{ secrets.CROWDIN_PR_TOKEN }}
           add-paths: |
+            client/src/locales/ar.json
             client/src/locales/cs.json
             client/src/locales/da.json
             client/src/locales/de.json

@@ -1,11 +1,27 @@
 import { driver } from 'driver.js'
 import type { DriveStep } from 'driver.js'
 import 'driver.js/dist/driver.css'
+import { useI18n } from 'vue-i18n'
+import { useModifierKey } from '@/composables/useModifierKey'
 import { useAuth } from '@/features/auth/composables/useAuth'
 import { api } from '@/lib/api'
+import { useLocaleStore } from '@/stores/locale'
+
+const TOUR_STEPS = [
+  { target: 'sidebar-libraries', message: 'libraries' },
+  { target: 'sidebar-smartScopes', message: 'smartScopes' },
+  { target: 'sidebar-collections', message: 'collections' },
+  { target: 'global-search', message: 'search' },
+  { target: 'book-dock-btn', message: 'bookDock' },
+  { target: 'statistics-btn', message: 'statistics' },
+  { target: 'appearance-picker', message: 'appearance' },
+] as const
 
 export function useOnboardingTour() {
   const { user, me } = useAuth()
+  const { t } = useI18n()
+  const { modifierKey } = useModifierKey()
+  const localeStore = useLocaleStore()
 
   function isMobileViewport(): boolean {
     return typeof window !== 'undefined' && window.innerWidth < 768
@@ -16,79 +32,26 @@ export function useOnboardingTour() {
   }
 
   function buildSteps(): DriveStep[] {
-    const candidates: DriveStep[] = [
-      // Left sidebar - top to bottom
-      {
-        element: '[data-tour="sidebar-libraries"]',
+    const side = localeStore.direction === 'rtl' ? 'left' : 'right'
+    const steps: DriveStep[] = []
+    for (const { target, message } of TOUR_STEPS) {
+      const element = `[data-tour="${target}"]`
+      if (!document.querySelector(element)) continue
+      steps.push({
+        element,
         popover: {
-          title: 'Your libraries live here',
-          description: 'Libraries appear here once created. Use the + button to add your first one, then click any library to browse its books.',
-          side: 'right',
-          align: 'start',
-          showButtons: ['next', 'close'],
-        },
-      },
-      {
-        element: '[data-tour="sidebar-smartScopes"]',
-        popover: {
-          title: 'Smart Scopes - Smart filters',
+          title: t(`onboarding.tour.steps.${message}.title`),
           description:
-            'Smart Scopes are saved filter rules that always stay up to date. Define criteria once - like "unread sci-fi" - and browse that slice of your library instantly.',
-          side: 'right',
-          align: 'start',
+            message === 'search'
+              ? t('onboarding.tour.steps.search.description', { shortcut: `\u2066${modifierKey.value}+K\u2069` })
+              : t(`onboarding.tour.steps.${message}.description`),
+          side,
+          align: message === 'appearance' ? 'end' : 'start',
+          ...(steps.length === 0 && { showButtons: ['next', 'close'] }),
         },
-      },
-      {
-        element: '[data-tour="sidebar-collections"]',
-        popover: {
-          title: 'Collections - curated lists',
-          description:
-            'Collections are manual lists you build yourself - great for reading orders, recommendations, or syncing a specific set of books to your Kobo.',
-          side: 'right',
-          align: 'start',
-        },
-      },
-      // The rest of the shell lives in the sidebar too, so every popover opens to its right.
-      {
-        element: '[data-tour="global-search"]',
-        popover: {
-          title: 'Search your collection',
-          description: 'Click Search or press Cmd/Ctrl+K to find any book, author, series, or setting, jump to a library, or upload new books.',
-          side: 'right',
-          align: 'start',
-        },
-      },
-      {
-        element: '[data-tour="book-dock-btn"]',
-        popover: {
-          title: 'Library Dock',
-          description: 'Uploaded files wait here. Review metadata, set the target library, then finalize to add them to your collection.',
-          side: 'right',
-          align: 'start',
-        },
-      },
-      {
-        element: '[data-tour="statistics-btn"]',
-        popover: {
-          title: 'Reading statistics',
-          description:
-            'Explore 33+ charts covering your reading pace, genre breakdown, session patterns, top authors, and more. Your full reading history at a glance.',
-          side: 'right',
-          align: 'start',
-        },
-      },
-      {
-        element: '[data-tour="appearance-picker"]',
-        popover: {
-          title: 'Make it yours',
-          description: 'Customize your theme, accent color, and background from the appearance menu.',
-          side: 'right',
-          align: 'end',
-        },
-      },
-    ]
-
-    return candidates.filter((step) => document.querySelector(step.element as string) !== null)
+      })
+    }
+    return steps
   }
 
   function markCompletedLocally(): void {
@@ -116,10 +79,11 @@ export function useOnboardingTour() {
 
     const driverObj = driver({
       showProgress: true,
-      progressText: '{{current}} of {{total}}',
-      nextBtnText: 'Next',
-      prevBtnText: 'Back',
-      doneBtnText: 'Done',
+      progressText: t('onboarding.tour.progress', { current: '{{current}}', total: '{{total}}' }),
+      nextBtnText: t('common.next'),
+      prevBtnText: t('common.previous'),
+      doneBtnText: t('onboarding.tour.done'),
+      closeBtnLabel: t('onboarding.tour.close'),
       disableActiveInteraction: true,
       onDestroyed: () => {
         markCompletedLocally()
@@ -137,15 +101,16 @@ export function useOnboardingTour() {
     startTour()
   }
 
-  async function resetTour(): Promise<void> {
-    await api('/api/v1/users/me/settings', {
+  async function resetTour(): Promise<boolean> {
+    const response = await api('/api/v1/users/me/settings', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ settings: { onboarding: { tourCompleted: false } } }),
     })
+    if (!response.ok) return false
     await me()
-    startTour()
+    return true
   }
 
-  return { maybeStartTour, startTour, resetTour }
+  return { maybeStartTour, resetTour }
 }

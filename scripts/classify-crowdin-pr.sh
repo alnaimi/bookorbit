@@ -19,6 +19,7 @@ if [[ "$HEAD_REPO" != "$BASE_REPO" || "$HEAD_BRANCH" != "l10n_main" ]]; then
 fi
 
 allowed_paths=(
+  "client/src/locales/ar.json"
   "client/src/locales/cs.json"
   "client/src/locales/da.json"
   "client/src/locales/de.json"

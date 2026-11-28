@@ -1,4 +1,41 @@
 {
+  "onboarding": {
+    "tour": {
+      "progress": "{current} of {total}",
+      "done": "Done",
+      "close": "Close the tour",
+      "steps": {
+        "libraries": {
+          "title": "Your libraries live here",
+          "description": "Select the plus button to create your first library. Then select any library to browse its books."
+        },
+        "smartScopes": {
+          "title": "Smart Scopes",
+          "description": "Smart Scopes are saved filters that update automatically. For example, save a filter for unread science fiction books to find them again quickly."
+        },
+        "collections": {
+          "title": "Collections",
+          "description": "Create lists to organize a reading order, gather recommendations, or sync selected books to your Kobo."
+        },
+        "search": {
+          "title": "Search your collection",
+          "description": "Open Search or press {shortcut} to find a book, author, series, or setting, open a library, or upload books."
+        },
+        "bookDock": {
+          "title": "Library Dock",
+          "description": "Uploaded files wait here. Review their metadata, choose a library, and confirm the import."
+        },
+        "statistics": {
+          "title": "Reading statistics",
+          "description": "Explore charts on your reading pace, favorite genres, reading sessions, and most-read authors."
+        },
+        "appearance": {
+          "title": "Customize the appearance",
+          "description": "Use the appearance menu to choose your theme, accent color, and background."
+        }
+      }
+    }
+  },
   "common": {
     "resetSortAria": "Reset sort to default",
     "save": "Save",
@@ -9941,6 +9978,31 @@
         "shiftClickSecondarySort": "Shift+click to add secondary sort",
         "clickToSort": "Click to sort"
       },
+      "columns": {
+        "title": "Title",
+        "authors": "Authors",
+        "seriesName": "Series",
+        "seriesIndex": "#",
+        "publishedDate": "Published",
+        "publishedYear": "Year",
+        "language": "Language",
+        "rating": "Rating",
+        "metadataScore": "Metadata Score",
+        "genres": "Genres",
+        "tags": "Tags",
+        "subtitle": "Subtitle",
+        "publisher": "Publisher",
+        "pageCount": "Pages",
+        "isbn13": "ISBN-13",
+        "narrators": "Narrators",
+        "readingProgress": "Progress",
+        "finishedAt": "Date Read",
+        "readStatus": "Status",
+        "format": "Format",
+        "fileSize": "File Size",
+        "updatedAt": "Updated",
+        "addedAt": "Added"
+      },
       "locks": {
         "lockAll": "Lock all fields",
         "unlockAll": "Unlock all fields",
@@ -12332,6 +12394,7 @@
       "iconBadgeOverflow": "{count}+",
       "support": "Support BookOrbit",
       "supportAria": "Support BookOrbit on Ko-fi",
+      "localBuild": "Local build",
       "appLinks": {
         "ios": "Get the iOS app",
         "android": "Android app coming soon"
@@ -15186,6 +15249,14 @@
     "footer": {
       "previousSection": "Previous section",
       "nextSection": "Next section",
+      "chapterOf": "Ch. {chapter} of {total}",
+      "elapsed": "Reading: {duration}",
+      "timeLeft": "{duration} left",
+      "chapterTimeLeft": "{duration} left in ch.",
+      "underMinute": "< 1 min",
+      "minutes": "{minutes} min",
+      "hours": "{hours} hr",
+      "hoursMinutes": "{hours} hr {minutes} min",
       "goToPlaceholder": "45 or p123",
       "jumpToLocation": "Jump to location",
       "jumpTooltip": "Jump to % or page (e.g. 45 or p123)",

@@ -21,6 +21,9 @@ const { hasUnseen: hasUnseenWhatsNew } = useWhatsNew()
 const SUPPORT_URL = 'https://ko-fi.com/neonbookorbit'
 
 const versionUi = computed(() => buildSidebarVersionUi(version.value, updateAvailable.value, latestVersion.value))
+const versionLabel = computed(() =>
+  versionUi.value.currentLabel === 'Local build' ? t('components.sidebar.localBuild') : versionUi.value.currentLabel,
+)
 
 function handleNavigate() {
   emit('navigate')
@@ -60,7 +63,7 @@ function handleNavigate() {
           class="inline-flex min-w-0 items-center gap-1.5 rounded-md text-[12.5px] font-medium text-muted-foreground outline-hidden transition-colors duration-150 hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring"
           @click="handleNavigate"
         >
-          <span class="truncate">{{ versionUi.currentLabel }}</span>
+          <bdi class="truncate">{{ versionLabel }}</bdi>
           <span
             v-if="hasUnseenWhatsNew"
             class="h-1.5 w-1.5 flex-none rounded-full bg-primary"

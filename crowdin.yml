@@ -1,6 +1,7 @@
 preserve_hierarchy: true
 
 export_languages:
+  - ar
   - cs
   - da
   - de

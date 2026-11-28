@@ -63,6 +63,7 @@ describe('locale store', () => {
     expect(matchSupportedLocale(['zh-Hans-CN'])).toBe('zh')
     expect(matchSupportedLocale(['zh-SG'])).toBe('zh')
 
+    expect(matchSupportedLocale(['ar-OM'])).toBe('ar')
     expect(matchSupportedLocale(['zh-TW'])).toBe('zh-Hant')
     expect(matchSupportedLocale(['zh-Hant'])).toBe('zh-Hant')
     expect(matchSupportedLocale(['zh-Hant-HK'])).toBe('zh-Hant')
