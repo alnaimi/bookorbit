@@ -54,7 +54,7 @@ export function useLibraryFolderSelection(options: FolderSelectionOptions) {
       manualError.value = i18n.global.t('library.creator.folders.errors.empty')
       return
     }
-    if (!path.startsWith('/')) {
+    if (!path.startsWith('/') && !/^[a-z]:[\\/]/i.test(path)) {
       manualError.value = i18n.global.t('library.creator.folders.errors.notAbsolute')
       return
     }

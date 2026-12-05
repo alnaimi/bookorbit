@@ -25,7 +25,7 @@ import type {
   ScanProgressEvent,
   ScanTriggeredBy,
 } from '@bookorbit/types';
-import { NotificationType, resolveRegexMetadataConfig } from '@bookorbit/types';
+import { BOOK_LINK_MAX_MEMBERS, NotificationType, resolveRegexMetadataConfig } from '@bookorbit/types';
 import { AchievementEventsService, ACHIEVEMENT_EVENT_LIBRARY_CATALOG_CHANGED } from '../achievement/achievement-events.service';
 import { BookMetadataFetchOrchestratorService } from '../book-metadata-fetch/book-metadata-fetch-orchestrator.service';
 import { BookCoverStore } from '../book-cover-store/book-cover-store.service';
@@ -36,10 +36,11 @@ import type { AudioChapterProbe } from '../metadata/extractors/audio.extractor';
 import { MetadataService } from '../metadata/metadata.service';
 import { NotificationService } from '../notification/notification.service';
 import type { BookFile } from '../../db/schema';
+import { parseOpf } from '../metadata/lib/opf-parser';
 import { ScanGateway } from './scan.gateway';
 import { ScanJobStore } from './scan-job-store.service';
 import { basename, dirname, join, relative, sep } from 'path';
-import { realpath, readdir, stat } from 'fs/promises';
+import { realpath, readFile, readdir, stat } from 'fs/promises';
 
 import { classifyFile, DEFAULT_FORMAT_PRIORITY, FileRole, isAudioFormat } from './lib/classify';
 import { computeFileHash } from './lib/hash';
@@ -1864,6 +1865,7 @@ export class ScannerService implements OnApplicationBootstrap {
           skippedDirs,
           unchangedDirs,
           regexContext,
+          organizationMode === 'book_per_folder' ? folder.path : undefined,
         );
         totals.addedCount += counts.addedCount;
         totals.updatedCount += counts.updatedCount;
@@ -1942,6 +1944,46 @@ export class ScannerService implements OnApplicationBootstrap {
     }
   }
 
+  private async linkEditionFolders(
+    libraryId: number,
+    libraryFolderId: number,
+    root: string,
+    folders: Map<string, number>,
+    changedParents: Set<string>,
+  ): Promise<void> {
+    const byWork = new Map<string, number[]>();
+    for (const [folder, id] of folders) {
+      const work = dirname(folder);
+      if (!changedParents.has(work) || (work !== root && !isInsideRoot(root, work))) continue;
+      const ids = byWork.get(work) ?? [];
+      ids.push(id);
+      byWork.set(work, ids);
+    }
+    for (const [work, ids] of byWork) {
+      if (ids.length < 2 || ids.length > BOOK_LINK_MAX_MEMBERS) continue;
+      const card = join(work, 'metadata.opf');
+      try {
+        const info = await stat(card);
+        if (!info.isFile() || info.size > 1024 * 1024) continue;
+        const opf = parseOpf(await readFile(card, 'utf8'));
+        if (!opf.title || !basename(work).startsWith(opf.title + ' - ')) continue;
+      } catch (err) {
+        if ((err as NodeJS.ErrnoException).code !== 'ENOENT')
+          this.logger.warn(`[scanner.link_editions] [fail] libraryId=${libraryId} path="${sanitizeLogValue(card)}" - unreadable work card`);
+        continue;
+      }
+      if (
+        await this.scannerRepo.linkFolderEditions(
+          libraryId,
+          libraryFolderId,
+          ids.sort((a, b) => a - b),
+        )
+      ) {
+        this.scanGateway.emitBookLinksChanged({ libraryId, bookIds: ids });
+      }
+    }
+  }
+
   private async scanFolderCandidates(
     libraryFolderId: number,
     libraryId: number,
@@ -1953,6 +1995,7 @@ export class ScannerService implements OnApplicationBootstrap {
     skippedDirs: Set<string> = new Set(),
     unchangedDirs: Set<string> = new Set(),
     regexContext?: RegexScanContext,
+    editionRoot?: string,
   ): Promise<ScanCounts> {
     const event = 'scanner.scan_folder_candidates';
     const startedAt = Date.now();
@@ -1975,15 +2018,39 @@ export class ScannerService implements OnApplicationBootstrap {
       // Indexed by candidate so metadata fetches queue in discovery order, whichever read finished first.
       const importedBookIdByCandidate: Array<number | undefined> = [];
       const candidateFolderPaths = new Set(candidates.map((candidate) => candidate.folderPath));
+      const editionFolders = new Map<string, number>();
+      const changedEditionParents = new Set<string>();
+      if (editionRoot) {
+        const previousOpfs = new Set(
+          knownFiles.filter((f) => f.role === 'metadata' && basename(f.absolutePath).toLowerCase() === 'metadata.opf').map((f) => f.absolutePath),
+        );
+        for (const book of knownBooks) {
+          if (book.status === 'present' && unchangedDirs.has(book.folderPath) && previousOpfs.has(join(book.folderPath, 'metadata.opf'))) {
+            editionFolders.set(book.folderPath, book.id);
+          }
+        }
+      }
 
       await pipelineWithConcurrency(
         candidates,
         FULL_SCAN_BOOK_READ_CONCURRENCY,
         (candidate) =>
           this.registerCandidate(candidate, libraryId, libraryFolderId, maps, formatPriority, addedAtSource, isFirstScan, candidateFolderPaths),
-        async (registered, _candidate, index) => {
+        async (registered, candidate, index) => {
           const result = await this.readCandidateFiles(registered, libraryId, metadataPrecedence, regexContext);
           seenBookIds.add(result.bookId);
+          if (
+            editionRoot &&
+            candidate.files.some(
+              (f) =>
+                f.role === 'metadata' &&
+                dirname(f.absolutePath) === candidate.folderPath &&
+                basename(f.absolutePath).toLowerCase() === 'metadata.opf',
+            )
+          ) {
+            editionFolders.set(candidate.folderPath, result.bookId);
+            changedEditionParents.add(dirname(candidate.folderPath));
+          }
           if (result.created) importedBookIdByCandidate[index] = result.bookId;
           for (const fid of result.retainedFileIds) allRetainedFileIds.add(fid);
           for (const coverBookId of result.coverBookIds) coverBookIds.add(coverBookId);
@@ -2060,6 +2127,9 @@ export class ScannerService implements OnApplicationBootstrap {
         this.bufferBooksUnavailableNotification(libraryId, missingIds);
       }
 
+      if (editionRoot && changedEditionParents.size) {
+        await this.linkEditionFolders(libraryId, libraryFolderId, editionRoot, editionFolders, changedEditionParents);
+      }
       await this.scheduleImportedBookMetadataFetch(libraryId, importedBookIds);
 
       this.logger.log(

@@ -356,6 +356,35 @@ export class ScannerRepository {
 
   // ── Books ──────────────────────────────────────────────────────────────────
 
+  async linkFolderEditions(libraryId: number, libraryFolderId: number, ids: number[]): Promise<boolean> {
+    return this.db.transaction(async (tx) => {
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext('book_links'))`);
+      const present = await tx
+        .select({ id: books.id })
+        .from(books)
+        .where(and(eq(books.libraryId, libraryId), eq(books.libraryFolderId, libraryFolderId), eq(books.status, 'present'), inArray(books.id, ids)))
+        .for('share');
+      if (present.length !== ids.length) return false;
+      const links = schema.bookLinks;
+      const members = await tx.select().from(links).where(inArray(links.bookId, ids));
+      if (members.some((m) => m.linkedByUserId !== null) || members.length === ids.length) return false;
+      let groupId = members[0]?.groupId;
+      if (groupId !== undefined) {
+        if (members.some((m) => m.groupId !== groupId)) return false;
+        const existing = await tx.select({ bookId: links.bookId }).from(links).where(eq(links.groupId, groupId));
+        if (existing.some((m) => !ids.includes(m.bookId))) return false;
+      } else {
+        const [group] = await tx.insert(schema.bookLinkGroups).values({ leadBookId: ids[0] }).returning({ id: schema.bookLinkGroups.id });
+        groupId = group.id;
+      }
+      await tx
+        .insert(links)
+        .values(ids.map((bookId) => ({ bookId, groupId })))
+        .onConflictDoNothing();
+      return true;
+    });
+  }
+
   async findBooksByLibraryFolder(libraryFolderId: number) {
     return this.db
       .select({

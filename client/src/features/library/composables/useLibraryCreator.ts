@@ -13,7 +13,7 @@ import { isAtOrInside } from './folder-picker/folder-picker-rules'
 
 export { DEFAULT_FORMAT_PRIORITY }
 
-export const DEFAULT_METADATA_PRECEDENCE = ['embedded', 'opfFile', 'regex']
+export const DEFAULT_METADATA_PRECEDENCE = ['opfFile', 'embedded', 'regex']
 
 export const METADATA_LABELS: Record<string, string> = {
   embedded: 'Embedded metadata',
